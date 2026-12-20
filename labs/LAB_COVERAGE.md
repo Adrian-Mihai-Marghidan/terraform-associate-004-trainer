@@ -2,6 +2,8 @@
 
 The required default Azure lifecycle lab is `05-simulator-resource-group`, using real Terraform 1.12.x and the distinct local azuresim provider.
 The five original built-in configurations are supplemental. Each root has independent Terraform state; simulator roots also have separate infrastructure JSON.
+Use [PRACTICE_ENVIRONMENTS.md](../docs/PRACTICE_ENVIRONMENTS.md) for lesson-by-lesson advice. Optional Floci Azure practice lives outside these roots and must not change the simulator-only starter contract.
+Every simulator example, including prepared lesson variants, requires a corresponding AzureRM example and comparison in the teaching response. This explanatory pairing does not claim Azure execution or require a second lab; follow the [lesson protocol](../.agents/skills/terraform-certification-tutor/references/LESSON_PROTOCOL.md#paired-azuresim-and-azurerm-examples).
 
 | Folder | Lesson | Demonstrates | Does not establish |
 | --- | --- | --- | --- |
@@ -14,6 +16,14 @@ The five original built-in configurations are supplemental. Each root has indepe
 
 The Resource Group integration and all five supplemental configurations have current agent runtime validation here; see [VALIDATION.md](../docs/VALIDATION.md).
 Follow curriculum order; listed capabilities do not imply completed lessons.
+
+## Optional Floci Azure comparison
+
+After learner completion of 01.3, recommend one bridge during 02.1 using [FLOCI_INTEGRATION.md](../docs/FLOCI_INTEGRATION.md). A sibling `../floci-local` may contain the independent installation; it is not bundled or automatically ready in a fresh mentor clone.
+
+The recorded Terraform 1.12.2 / AzureRM 3.117.1 / Floci Azure 0.14.0 combination passed untagged Resource Group create/read/no-op/destroy and independent Azure CLI inspection. Resource Group tags failed and caused repeated update plans. Upstream documents loss of ARM resources on restart; restart recovery was not locally tested. Use the custom simulator for tag updates and controlled drift.
+
+Floci data sources, import, replacement, aliases, modules, additional resources and remote backend/locking behavior have not been validated as local exercises. They are candidates governed by the routing guide's promotion criteria, not coverage supplied by this package. No learner competence follows from installation checks.
 
 ## Later exercises
 

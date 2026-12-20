@@ -12,16 +12,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "terraform.local/learning/azuresim"
+ACTIVATE = ". ./private/simulator-env.ps1" if os.name == "nt" else "source private/simulator-env.sh"
 
 
 def check(lab):
     lab = Path(lab).resolve()
     setup_path = ROOT / "private/SIMULATOR_SETUP.json"
     if not setup_path.is_file():
-        raise ValueError("Run scripts/setup_simulator.py, then source private/simulator-env.sh.")
-    setup = json.loads(setup_path.read_text())
-    if os.environ.get("TF_CLI_CONFIG_FILE") != setup["cli_config"]:
-        raise ValueError("Source private/simulator-env.sh in this terminal; TF_CLI_CONFIG_FILE differs.")
+        raise ValueError(f"Run scripts/setup_simulator.py, then {ACTIVATE}")
+    setup = json.loads(setup_path.read_text(encoding="utf-8"))
+    if Path(os.environ.get("TF_CLI_CONFIG_FILE", "")) != Path(setup["cli_config"]):
+        raise ValueError(f"TF_CLI_CONFIG_FILE differs. In this terminal, run {ACTIVATE}")
     for name in os.environ:
         if name.startswith("TF_CLI_ARGS") or name in ("TF_DATA_DIR", "TF_WORKSPACE", "TF_PLUGIN_CACHE_DIR"):
             raise ValueError(f"Unset {name} for the isolated simulator lab.")
@@ -33,8 +34,8 @@ def check(lab):
         raise ValueError("Terraform 1.12.x is required; do not silently upgrade or downgrade.")
     mirror = ROOT / ".tools/provider-mirror"
     expected_config = ("disable_checkpoint = true\nprovider_installation {\n  filesystem_mirror {\n"
-                       f"    path = {json.dumps(str(mirror))}\n    include = [{json.dumps(SOURCE)}]\n  }}\n}}\n")
-    if Path(setup["cli_config"]).read_text() != expected_config:
+                       f"    path = {json.dumps(mirror.as_posix())}\n    include = [{json.dumps(SOURCE)}]\n  }}\n}}\n")
+    if Path(setup["cli_config"]).read_text(encoding="utf-8") != expected_config:
         raise ValueError("Simulator CLI configuration changed; restore its local-only mirror via setup.")
     binary = Path(setup["provider_binary"])
     if not binary.is_file() or hashlib.sha256(binary.read_bytes()).hexdigest() != setup["provider_sha256"]:
@@ -45,10 +46,10 @@ def check(lab):
     if not lab.is_dir() or not list(lab.glob("*.tf")):
         raise ValueError("Choose a simulator Terraform lab directory.")
     workspace_file = lab / ".terraform/environment"
-    if workspace_file.exists() and workspace_file.read_text().strip() != "default":
+    if workspace_file.exists() and workspace_file.read_text(encoding="utf-8").strip() != "default":
         raise ValueError("Use the default Terraform workspace in this starter lab; preserve other workspace state.")
     # Parse actual HCL blocks and the provider attribute, not words in comments.
-    inspected = subprocess.run([str(simctl), "check-lab", "--lab", str(lab)], text=True, capture_output=True)
+    inspected = subprocess.run([str(simctl), "check-lab", "--lab", str(lab)], encoding="utf-8", capture_output=True)
     if inspected.returncode:
         raise ValueError(inspected.stderr.strip() or inspected.stdout.strip())
     storage = Path(json.loads(inspected.stdout)["storage_path"])
@@ -61,7 +62,7 @@ def check(lab):
         preview = Path(directory)
         for file in lab.glob("*.tf"):
             shutil.copyfile(file, preview / file.name)
-        result = subprocess.run([terraform, f"-chdir={preview}", "providers"], text=True, capture_output=True)
+        result = subprocess.run([terraform, f"-chdir={preview}", "providers"], encoding="utf-8", capture_output=True)
     if result.returncode:
         raise ValueError(result.stdout + result.stderr)
     sources = set(re.findall(r"provider\[([^]]+)\]", result.stdout))
@@ -70,7 +71,7 @@ def check(lab):
         raise ValueError(f"Pin the starter lab to simulator {setup['provider_version']}; preserve state and reconcile its lock deliberately.")
     state_path = lab / "terraform.tfstate"
     if state_path.exists():
-        state = json.loads(state_path.read_text())
+        state = json.loads(state_path.read_text(encoding="utf-8"))
         if state.get("version") != 4:
             raise ValueError("Unexpected Terraform state format; preserve it and investigate before simulator practice.")
         for instance in state.get("resources", []):

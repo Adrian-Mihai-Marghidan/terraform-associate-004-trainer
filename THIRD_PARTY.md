@@ -11,6 +11,7 @@ This repository links to official documentation and installs development tools i
 | Simulator provider development | [Terraform Plugin Framework](https://github.com/hashicorp/terraform-plugin-framework), [HCL](https://github.com/hashicorp/hcl), and dependencies recorded in the simulator's go.mod/go.sum |
 | Curriculum and exam references | [Official Terraform certification documentation](https://developer.hashicorp.com/certifications/terraform-associate); objective labels here are paraphrases |
 | Codex runtime | [OpenAI Codex](https://developers.openai.com/codex); this repository supplies instructions and a skill, not the Codex application |
+| Time zone data for Windows checkpoints | [Python tzdata](https://pypi.org/project/tzdata/) |
 | CI checkout/runtime setup | [actions/checkout](https://github.com/actions/checkout), [actions/setup-python](https://github.com/actions/setup-python) |
 
 Assessment items are original practice material. Do not contribute copied proprietary exam questions, book chapters, employer code/data, or dependencies whose terms conflict with the intended distribution.

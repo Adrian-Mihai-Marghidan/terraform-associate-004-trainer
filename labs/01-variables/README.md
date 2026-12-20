@@ -3,6 +3,7 @@
 Supplemental language exercise; Resource Group lifecycle practice uses [the simulator](../05-simulator-resource-group/README.md).
 
 Lesson 03.1 and 04.3. Work from this directory.
+During tutoring, the agent runs each plan after your prediction and clears prior terminal output when it is no longer useful; you interpret the result and run the other commands. See the [lesson workflow](../../.agents/skills/terraform-certification-tutor/references/LESSON_PROTOCOL.md#automatic-plans-and-terminal-output).
 
 ```bash
 terraform init

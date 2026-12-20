@@ -123,7 +123,12 @@ class ReconciliationTests(unittest.TestCase):
     def test_symlinked_original_is_preserved_before_commands(self):
         target = self.lab / "actual-lock"
         self.lock.rename(target)
-        self.lock.symlink_to(target)
+        try:
+            self.lock.symlink_to(target)
+        except OSError as error:
+            if getattr(error, "winerror", None) == 1314:
+                self.skipTest("Windows account lacks permission to create symlinks")
+            raise
         with patch.object(reconcile.subprocess, "run") as run, self.assertRaisesRegex(ValueError, "symlinked"):
             reconcile.reconcile(self.lab, write=True)
         run.assert_not_called()

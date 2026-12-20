@@ -11,8 +11,9 @@ Secondary goals are a maintainable GitHub portfolio project and reuse by other l
 
 Codex supplies reasoning and conversation. `AGENTS.md` sets persistent project behavior, one repository skill supplies repeatable teaching workflows, Markdown describes the course, and local JSON/Markdown records retain verified progress.
 
-The independently maintained sibling `../terraform-azure-simulator` supplies a custom Terraform provider backed by persistent local JSON storage. It is required for Azure lifecycle practice.
-No standalone LLM application, continuously running agent, database server, Azure account, authentication, or paid cloud infrastructure is needed.
+The independently maintained sibling `../terraform-azure-simulator` supplies a custom Terraform provider backed by persistent local JSON storage. It is required for the core Azure-style lifecycle practice.
+That default path needs no standalone LLM application, continuously running agent, database server, Azure account, authentication, or paid cloud infrastructure.
+Optional Floci Azure comparison labs use an independently prepared local emulator service and official AzureRM with dummy credentials. They supplement the core workflow; they do not require a real Azure account. [PRACTICE_ENVIRONMENTS.md](PRACTICE_ENVIRONMENTS.md) defines lesson routing, evidence limits, and when the trainer should recommend each environment.
 A new session reads repository records; it cannot recover omitted conversations automatically.
 
 ## Required modes
@@ -20,7 +21,7 @@ A new session reads repository records; it cannot recover omitted conversations 
 | Mode | Required behavior |
 | --- | --- |
 | Teach | Explain one concept, introduce terms, map the objective, demonstrate briefly. |
-| Practice | State a small task and success signs; let the learner implement and execute. |
+| Practice | State a small task and success signs; let the learner implement and interpret. The agent runs plans automatically; the learner runs other exercise commands. |
 | Troubleshoot | Inspect actual code/output, propose an investigation, explain cause and repair. |
 | Review | Retrieve a previously learned idea using a changed example; schedule another review. |
 | Assess | Use original unambiguous items and source-grounded explanations; record assistance. |
@@ -32,10 +33,14 @@ A new session reads repository records; it cannot recover omitted conversations 
 
 Explain what is being built, why it matters, how it works, how to run and verify it, a common failure, and the relevant production difference. Keep this to the current step rather than repeating a large template after every sentence.
 
+Every `azuresim` teaching example includes a corresponding AzureRM example and a comparison of the same concept. Follow the [paired-example workflow](../.agents/skills/terraform-certification-tutor/references/LESSON_PROTOCOL.md#paired-azuresim-and-azurerm-examples) for code, commands, addresses, output and troubleshooting. These explanatory examples are mandatory throughout simulator lessons; execution in a second environment is optional and separately configured.
+
 Start with lesson 00.1. A gentle baseline may follow foundations or be requested; it is not a 30-question prerequisite and does not authorize skipping topics.
 Increase depth when the learner demonstrates understanding. A hint-assisted answer is practice, not an independent assessment.
 
 For CLI objectives, require learner execution and explanation before marking independent practical competence. For conceptual objectives, scenario reasoning can establish exam readiness without live cloud access. Keep any unperformed account-based exercise labeled unperformed.
+
+The agent runs lesson plans under the [automatic plan workflow](../.agents/skills/terraform-certification-tutor/references/LESSON_PROTOCOL.md#automatic-plans-and-terminal-output), using `clear` beforehand when prior terminal output is no longer useful. Record learner prediction, implementation, and interpretation separately from agent plan execution. Do not require a duplicate manual plan or count the agent run as independent learner CLI execution.
 
 ## Scope boundaries
 
@@ -49,6 +54,7 @@ Default Azure lifecycle practice begins with a simulated Resource Group. Built-i
 Simulator infrastructure JSON and Terraform state remain separate so external changes produce meaningful refresh and drift exercises.
 Only supported behavior may be taught as executed. Unsupported topics use explicit separate exercises or official documentation; remote backends, import, Vault, and HCP behavior cannot be inferred from this provider.
 See [SIMULATOR_INTEGRATION.md](SIMULATOR_INTEGRATION.md) for startup, supported schema, boundaries, and resumption.
+After the learner completes the first custom workflow, recommend one optional Floci bridge at 02.1 using [FLOCI_INTEGRATION.md](FLOCI_INTEGRATION.md). Preserve separate lab/state/configuration and do not infer broader coverage from emulator availability. The core path remains available if Floci is absent or deferred.
 
 ## Acceptance criteria
 

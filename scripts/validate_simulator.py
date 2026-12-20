@@ -17,7 +17,7 @@ ADDRESS = "azuresim_resource_group.lesson"
 
 
 def main():
-    setup = json.loads((ROOT / "private/SIMULATOR_SETUP.json").read_text())
+    setup = json.loads((ROOT / "private/SIMULATOR_SETUP.json").read_text(encoding="utf-8"))
     base = ROOT / "private/development/validation"
     base.mkdir(parents=True, exist_ok=True)
     lab = Path(tempfile.mkdtemp(prefix="resource-group-", dir=base))
@@ -35,8 +35,8 @@ def main():
 
     def run(label, command, expected=0, cwd=lab):
         print(f"{label}: {' '.join(str(part) for part in command)}", flush=True)
-        result = subprocess.run(command, cwd=cwd, env=env, text=True, capture_output=True)
-        (logs / f"{label}.log").write_text(result.stdout + result.stderr)
+        result = subprocess.run(command, cwd=cwd, env=env, encoding="utf-8", capture_output=True)
+        (logs / f"{label}.log").write_text(result.stdout + result.stderr, encoding="utf-8")
         checks.append({"check": label, "command": [str(part) for part in command],
                        "cwd": str(cwd), "exit_code": result.returncode, "expected_exit_code": expected})
         if result.returncode != expected:
@@ -58,7 +58,7 @@ def main():
         return next(row for row in document["resource_changes"] if row["address"] == ADDRESS)["change"]
 
     def infrastructure():
-        return json.loads((lab / ".simulator/infrastructure.json").read_text())["resource_groups"]
+        return json.loads((lab / ".simulator/infrastructure.json").read_text(encoding="utf-8"))["resource_groups"]
 
     def require(condition, message):
         if not condition:
@@ -90,7 +90,7 @@ def main():
         run("startup-with-state", [sys.executable, str(ROOT / "scripts/check_simulator.py"), str(lab)])
         # Valid comments must not be mistaken for backend/provider declarations.
         config = lab / "main.tf"
-        config.write_text(config.read_text() + "\n# Local backend; no real cloud resources or azurerm provider.\n")
+        config.write_text(config.read_text(encoding="utf-8") + "\n# Local backend; no real cloud resources or azurerm provider.\n")
         run("startup-harmless-comments", [sys.executable, str(ROOT / "scripts/check_simulator.py"), str(lab)])
         bypass = lab / "blocked-wrong-storage"
         bypass.mkdir()
@@ -98,10 +98,10 @@ def main():
             shutil.copyfile(file, bypass / file.name)
         expression = 'storage_path = "${abspath(path.root)}/.simulator/infrastructure.json"'
         wrong_config = bypass / "main.tf"
-        wrong_config.write_text(wrong_config.read_text().replace(expression, 'storage_path = "/tmp/unrelated-store.json"')
+        wrong_config.write_text(wrong_config.read_text(encoding="utf-8").replace(expression, 'storage_path = "/tmp/unrelated-store.json"')
                                 + f"\n# {expression}\n")
         run("blocked-comment-storage-bypass", [sys.executable, str(ROOT / "scripts/check_simulator.py"), str(bypass)], expected=1)
-        wrong_config.write_text(config.read_text().replace(expression,
+        wrong_config.write_text(config.read_text(encoding="utf-8").replace(expression,
             'storage_path = path.root == "." ? "/tmp/unrelated-store.json" : "${abspath(path.root)}/.simulator/infrastructure.json"'))
         run("blocked-conditional-storage-bypass", [sys.executable, str(ROOT / "scripts/check_simulator.py"), str(bypass)], expected=1)
         workspace = lab / "blocked-workspace"
@@ -115,16 +115,16 @@ def main():
         named_state.write_text(json.dumps({"version": 4, "resources": [
             {"provider": 'provider["registry.terraform.io/hashicorp/azurerm"]'}]}))
         run("blocked-named-workspace", [sys.executable, str(ROOT / "scripts/check_simulator.py"), str(workspace)], expected=1)
-        require("default Terraform workspace" in (logs / "blocked-named-workspace.log").read_text(), "Named workspace was not explicitly rejected")
+        require("default Terraform workspace" in (logs / "blocked-named-workspace.log").read_text(encoding="utf-8"), "Named workspace was not explicitly rejected")
         blocked_state = lab / "blocked-state-provider"
         blocked_state.mkdir()
         for file in lab.glob("*.tf"):
             shutil.copyfile(file, blocked_state / file.name)
-        foreign_state = json.loads((lab / "terraform.tfstate").read_text())
+        foreign_state = json.loads((lab / "terraform.tfstate").read_text(encoding="utf-8"))
         foreign_state["resources"][0]["provider"] = 'provider["registry.terraform.io/hashicorp/azurerm"]'
         (blocked_state / "terraform.tfstate").write_text(json.dumps(foreign_state))
         run("blocked-state-provider", [sys.executable, str(ROOT / "scripts/check_simulator.py"), str(blocked_state)], expected=1)
-        require("Unexpected providers" in (logs / "blocked-state-provider.log").read_text(), 'Validation failed: "Unexpected providers" in (logs / "blocked-state-provider.log").read_text()')
+        require("Unexpected providers" in (logs / "blocked-state-provider.log").read_text(encoding="utf-8"), 'Validation failed: "Unexpected providers" in (logs / "blocked-state-provider.log").read_text(encoding="utf-8")')
         plan("unchanged-plan", 0)
 
         storage = lab / ".simulator/infrastructure.json"
@@ -138,7 +138,7 @@ def main():
         storage.write_bytes(valid_storage)
 
         config = lab / "main.tf"
-        original = config.read_text()
+        original = config.read_text(encoding="utf-8")
         updated = original.replace('environment = "learning"', 'environment = "practice"')
         require(updated != original, 'Validation failed: updated != original')
         config.write_text(updated)

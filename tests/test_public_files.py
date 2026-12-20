@@ -68,15 +68,20 @@ class PublicFilesTests(unittest.TestCase):
         self.assertEqual(count, 4)
 
     def test_runtime_and_credential_paths_are_rejected(self):
+        ignore = Path(__file__).resolve().parents[1] / ".gitignore"
+        self.write(".gitignore", ignore.read_text())
         examples = (
             "lab/terraform.tfstate.backup", "lab/change.tfplan", "lab/plan.out",
             "lab/.simulator/infrastructure.json", "lab/infrastructure.sqlite3",
             "lab/settings.tfvars", "lab/settings.tfvars.json", ".env.local",
             "lab/crash.log", "keys/account.pem", ".aws/credentials",
+            "credentials.tfrc.json", "lab/scratch.db", "lab/private.sqlite",
+            ".tools/bin/simctl", "private/SESSION_HANDOFF.md", "lab/.terraform/environment",
         )
         for name in examples:
             with self.subTest(name=name):
                 self.assertIsNotNone(check_public_files.private_path(name))
+                self.git("check-ignore", "--no-index", "--", name)
 
     def test_git_free_export_checks_actual_contents(self):
         with tempfile.TemporaryDirectory(prefix="mentor-public-export-") as export:

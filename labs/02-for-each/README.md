@@ -3,6 +3,7 @@
 Supplemental language exercise; Azure lifecycle repetition uses Resource Group simulator variants prepared by the tutor.
 
 Lesson 03.2–03.3.
+During tutoring, the agent runs each plan after your prediction and clears prior terminal output when it is no longer useful; you interpret the result and run the other commands. See the [lesson workflow](../../.agents/skills/terraform-certification-tutor/references/LESSON_PROTOCOL.md#automatic-plans-and-terminal-output).
 
 ```bash
 terraform init

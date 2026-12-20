@@ -4,7 +4,7 @@ terraform {
   required_providers {
     azuresim = {
       source  = "terraform.local/learning/azuresim"
-      version = "= 0.1.1"
+      version = "= 0.1.2"
     }
   }
 }

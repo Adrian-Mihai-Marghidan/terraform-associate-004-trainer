@@ -6,7 +6,7 @@ For teaching changes, preserve the curriculum order, official objective IDs, one
 
 ## Verify a change
 
-From the mentor root on macOS or Linux/WSL2, with Python 3.9+ and Git:
+Use Python 3.9+ and Git from the mentor root. On Windows follow [the Python setup](docs/WINDOWS.md#prepare-for-guided-lessons) and use `python` wherever the examples use `python3`.
 
 ```bash
 python3 scripts/check_package.py
@@ -31,7 +31,7 @@ python3 scripts/validate_local_labs.py
 ```
 
 These use disposable private development labs and retain local evidence. Agent runs do not establish learner competence. For a changed learner lab, verify init, fmt, validate, and relevant lifecycle behavior in an isolated copy; never use somebody's personal state or store.
-The included GitHub workflow checks the public Python/package layer; it does not certify the simulator, teaching experience, or Azure compatibility.
+The GitHub workflow checks the Python package and built-in Terraform labs on Ubuntu and Windows. Select **simulator** in the manual workflow to run the full integration on both systems. Check both jobs before claiming native runtime support.
 
 ## Issues and pull requests
 

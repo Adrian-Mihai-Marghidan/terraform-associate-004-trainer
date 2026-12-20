@@ -3,9 +3,12 @@ import contextlib
 import hashlib
 import io
 import json
+import os
+import ssl
 import subprocess
 import tempfile
 import unittest
+import urllib.error
 import zipfile
 from pathlib import Path
 from unittest import mock
@@ -89,6 +92,48 @@ class InstallerTests(unittest.TestCase):
                             for call in commands.call_args_list))
         network.assert_not_called()
 
+    def test_terraform_only_skips_even_an_incomplete_go_install(self):
+        (self.tools / "go").mkdir()
+        with mock.patch.object(installer, "install_terraform") as install_tf, \
+                mock.patch.object(installer, "install_go") as install_go, \
+                mock.patch.object(installer.urllib.request, "urlopen") as network, \
+                contextlib.redirect_stdout(io.StringIO()):
+            installer.main(terraform_only=True)
+        install_tf.assert_called_once()
+        install_go.assert_not_called()
+        network.assert_not_called()
+
+    def test_macos_uses_system_bundle_only_for_missing_default_trust_paths(self):
+        for cafile, capath, env, fallback in (
+            (None, None, {}, True),
+            ("existing.pem", None, {}, False),
+            (None, "certs", {}, False),
+            (None, None, {"SSL_CERT_FILE": "custom.pem"}, False),
+            (None, None, {"SSL_CERT_DIR": "custom"}, False),
+        ):
+            with self.subTest(cafile=cafile, capath=capath, env=env), \
+                    mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(installer.platform, "system", return_value="Darwin"), \
+                    mock.patch.object(ssl, "get_default_verify_paths", return_value=mock.Mock(cafile=cafile, capath=capath)), \
+                    mock.patch.object(ssl, "create_default_context") as create, \
+                    mock.patch.object(Path, "is_file", return_value=True), \
+                    mock.patch.object(installer.urllib.request, "urlopen") as request:
+                installer.open_release("https://fixture.invalid/release")
+                context = create.return_value
+                if fallback:
+                    context.load_verify_locations.assert_called_once_with(cafile="/etc/ssl/cert.pem")
+                else:
+                    context.load_verify_locations.assert_not_called()
+                request.assert_called_once_with("https://fixture.invalid/release", timeout=120, context=context)
+
+    def test_untrusted_certificate_stops_without_a_retry_or_cached_file(self):
+        error = urllib.error.URLError(ssl.SSLCertVerificationError("untrusted"))
+        with mock.patch.object(installer.urllib.request, "urlopen", side_effect=error) as request, \
+                self.assertRaisesRegex(SystemExit, "SSL_CERT_FILE"):
+            installer.download("https://fixture.invalid/archive.zip", self.downloads / "archive.zip")
+        request.assert_called_once()
+        self.assertEqual(list(self.downloads.iterdir()), [])
+
     def test_go_verification_disables_toolchain_downloads_and_global_goroot(self):
         with mock.patch.dict(installer.os.environ, {"GOROOT": "/global/go", "GOTOOLCHAIN": "auto"}), \
                 mock.patch.object(installer.subprocess, "run", side_effect=self.output) as commands:
@@ -115,6 +160,41 @@ class InstallerTests(unittest.TestCase):
             installer.atomic_copy(InterruptedResponse(b"replacement"), target)
         self.assertEqual(target.read_bytes(), b"original complete metadata")
         self.assertEqual(list(self.downloads.iterdir()), [target])
+
+    def test_windows_uses_verified_zip_archives_and_exe_names(self):
+        terraform = self.downloads / "terraform_1.12.2_windows_amd64.zip"
+        go = self.downloads / "go1.27.2.windows-amd64.zip"
+        for archive, name in ((terraform, "terraform.exe"), (go, "go/bin/go.exe")):
+            with zipfile.ZipFile(archive, "w") as content:
+                content.writestr(name, b"fixture")
+        (self.downloads / "terraform_1.12.2_SHA256SUMS").write_text(
+            f"{installer.checksum(terraform)}  {terraform.name}\n")
+        entry = {"version": installer.GO_VERSION, "os": "windows", "arch": "amd64",
+                 "kind": "archive", "filename": go.name, "sha256": installer.checksum(go)}
+        (self.downloads / "go-releases.json").write_text(json.dumps([{"files": [entry]}]))
+        with mock.patch.object(installer.platform, "system", return_value="Windows"), \
+                mock.patch.object(installer.platform, "machine", return_value="AMD64"), \
+                mock.patch.object(installer, "verify_go") as verify_go, \
+                mock.patch.object(installer, "verify_terraform") as verify_tf, \
+                contextlib.redirect_stdout(io.StringIO()), \
+                mock.patch.object(installer.urllib.request, "urlopen") as network:
+            installer.main()
+        network.assert_not_called()
+        for check, path in ((verify_go, "go/bin/go.exe"), (verify_tf, "terraform/terraform.exe")):
+            self.assertEqual(check.call_args.args[1:], ("windows", "amd64"))
+            self.assertEqual(check.call_args.args[0].name, Path(path).name)
+            self.assertEqual((self.tools / path).read_bytes(), b"fixture")
+
+    def test_unsafe_go_zip_paths_stop_before_extraction(self):
+        archive = self.downloads / "bad.zip"
+        for name in ("../escape", "/absolute", "go/../escape", "go/C:/escape", r"go/..\escape"):
+            with self.subTest(name=name):
+                with zipfile.ZipFile(archive, "w") as content:
+                    content.writestr("go/bin/go.exe", b"fixture")
+                    content.writestr(name, b"unsafe")
+                with self.assertRaisesRegex(SystemExit, "Unsafe path"):
+                    installer.extract_go(archive, self.tools)
+                self.assertFalse((self.tools / "go").exists())
 
     def test_verified_legacy_archive_is_reused_without_network(self):
         legacy = self.downloads / "terraform.zip"

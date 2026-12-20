@@ -5,6 +5,22 @@ The primary outcome is learning Terraform from zero toward Associate 004. Public
 Maintainer account: [Adrian-Mihai-Marghidan](https://github.com/Adrian-Mihai-Marghidan).
 Public repository locations and the required companion are documented in [COMPANION_SIMULATOR.md](COMPANION_SIMULATOR.md).
 
+## How the tutor works
+
+```mermaid
+flowchart LR
+    Mentor[Codex and repository instructions] -->|teach one step| Learner[Learner]
+    Learner -->|configuration and commands| CLI[Real Terraform CLI]
+    Mentor -->|run lesson plans| CLI
+    CLI --> State[Terraform state]
+    CLI -->|resource operations| Provider[Local azuresim provider]
+    Provider --> Store[Simulated Azure infrastructure JSON]
+    Store -->|refresh observations| Provider
+    Mentor --> Records[Private learning records]
+```
+
+Terraform performs configuration evaluation, dependency resolution, plans, state, refresh, and lifecycle processing. The provider performs local simulated Resource Group operations. Terraform state and simulated infrastructure are separate, enabling genuine drift exercises.
+
 ## What a reviewer can inspect
 
 | Design choice | Evidence in source |
@@ -17,7 +33,7 @@ Public repository locations and the required companion are documented in [COMPAN
 | Reproducible development checks | Public Python tests, package checks, artifact guard, fixed fixtures, and local lifecycle validators |
 | Session continuity | Non-overwriting personal bootstrap and handoff protocol, with an explicit private backup requirement |
 
-See [README.md](../README.md) for the architecture and [VALIDATION.md](VALIDATION.md) for executed test scope. Public CI checks the mentor package layer. Full simulator runtime requires the separately obtained provider and local toolchain; no green package check implies that integration passed on another platform.
+See [validation](VALIDATION.md) for executed checks. The workflow tests the package and built-in labs on Ubuntu and Windows. The separate simulator integration run requires its matching source tag.
 
 ## Provenance and claims
 
@@ -32,7 +48,7 @@ Include independent learning achievements only when supported by your own verifi
 
 ## Publication preparation
 
-1. Keep both public source repositories available independently. The mentor is terraform-associate-004-trainer; the compatible simulator source is tagged v0.1.1. Complete practical setup requires both projects. Check source/tag compatibility again when publishing a later version.
+1. Keep both public source repositories available independently. The mentor is terraform-associate-004-trainer; the matching simulator tag is [v0.1.2](https://github.com/Adrian-Mihai-Marghidan/terraform-azure-simulator/tree/v0.1.2). Complete practical setup requires both projects. Check source/tag compatibility again when publishing a later version.
 2. Include the owner-selected MIT license for original project source and preserve upstream terms. GitHub's [licensing guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository) explains why the source repository needs explicit reuse terms.
 3. Run package/tests/public-file checks from a clean checkout or source export. Review staged contents and the Git author identity before creating public history.
 4. Run the full simulator milestone against the exact source/version being published. Preserve a public summary of behavior/platform; retain raw records locally. Verify package locks separately for additional platforms.

@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Verify a native simulator lock in a private copy; publish only with --write.
 
-Maintenance setup, not a learner exercise. Source private/simulator-env.sh first.
+Maintenance setup. Activate the simulator environment in this terminal first.
 Never runs plan/apply/import or copies learner state or infrastructure storage.
 """
 import argparse
-import fcntl
 import hashlib
 import json
 import os
@@ -51,7 +50,14 @@ def publish_lock(path, candidate, original, configuration, lab, setup_bytes, run
     """
     publication_lock = run_directory.parent / (hashlib.sha256(str(lab).encode()).hexdigest() + ".lock")
     with publication_lock.open("a+b") as lease:
-        fcntl.flock(lease, fcntl.LOCK_EX)
+        if os.name == "nt":
+            import msvcrt
+            lease.seek(0)
+            # Every process locks byte zero. Closing the handle releases it.
+            msvcrt.locking(lease.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lease, fcntl.LOCK_EX)
         check_simulator.check(lab)
         if (ROOT / "private/SIMULATOR_SETUP.json").read_bytes() != setup_bytes:
             raise ValueError("Simulator setup changed during verification; no learner lock was written.")
@@ -107,8 +113,8 @@ def reconcile(lab, write=False):
 
     def execute(label, arguments):
         command = [setup["terraform_binary"], *arguments]
-        result = subprocess.run(command, cwd=copied, env=env, text=True, capture_output=True)
-        (run_directory / f"{label}.log").write_text(result.stdout + result.stderr)
+        result = subprocess.run(command, cwd=copied, env=env, encoding="utf-8", capture_output=True)
+        (run_directory / f"{label}.log").write_text(result.stdout + result.stderr, encoding="utf-8")
         record["checks"].append({"label": label, "command": command, "exit_code": result.returncode})
         if result.returncode:
             raise RuntimeError(f"{label} failed with exit {result.returncode}; evidence: {run_directory}")

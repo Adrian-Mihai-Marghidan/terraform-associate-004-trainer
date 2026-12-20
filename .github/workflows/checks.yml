@@ -4,14 +4,25 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      simulator:
+        description: Run full lifecycle with the separately published v0.1.2 simulator
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   package:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
     steps:
       - name: Check out public source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -21,9 +32,49 @@ jobs:
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - name: Check package and public contents
-        run: |
-          python3 scripts/check_package.py
-          python3 scripts/check_public_files.py
+      - name: Install time zone data on Windows
+        if: runner.os == 'Windows'
+        run: python -m pip install tzdata
+      - name: Check package
+        run: python scripts/check_package.py
+      - name: Check public contents
+        run: python scripts/check_public_files.py
       - name: Run Python regression tests
-        run: python3 -m unittest discover -s tests -v
+        run: python -m unittest discover -s tests -v
+      - name: Initialize a new learner
+        run: python scripts/bootstrap_progress.py --timezone UTC
+      - name: Install isolated Terraform
+        run: python scripts/install_local_tools.py --terraform-only
+      - name: Validate built-in labs in disposable copies
+        run: python scripts/validate_local_labs.py
+      - name: Get companion source for the optional integration run
+        if: inputs.simulator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: Adrian-Mihai-Marghidan/terraform-azure-simulator
+          ref: v0.1.2
+          path: .tools/simulator-source
+          persist-credentials: false
+      - name: Install Go
+        if: inputs.simulator
+        run: python scripts/install_local_tools.py
+      - name: Test and build the simulator
+        if: inputs.simulator
+        run: python scripts/setup_simulator.py --simulator-root .tools/simulator-source
+      - name: Check Windows startup and the committed lock
+        if: inputs.simulator && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          . ./private/simulator-env.ps1
+          python scripts/check_simulator.py labs/05-simulator-resource-group
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          terraform -chdir=labs/05-simulator-resource-group init -input=false -lockfile=readonly
+      - name: Check Linux startup and the committed lock
+        if: inputs.simulator && runner.os == 'Linux'
+        run: |
+          source private/simulator-env.sh
+          python scripts/check_simulator.py labs/05-simulator-resource-group
+          terraform -chdir=labs/05-simulator-resource-group init -input=false -lockfile=readonly
+      - name: Verify the simulator lifecycle in a disposable copy
+        if: inputs.simulator
+        run: python scripts/validate_simulator.py

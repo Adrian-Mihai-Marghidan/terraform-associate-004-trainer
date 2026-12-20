@@ -1,6 +1,22 @@
 # Validation record
 
-Date: 2026-10-10, Europe/Bucharest.
+## Starter bundle · 17 December 2026
+
+The paired sources target Terraform 1.12.2, Go 1.27.2 and azuresim 0.1.2. The mentor and simulator remain separate projects.
+
+| Platform | Checks performed | Still to verify |
+| --- | --- | --- |
+| macOS ARM64 | Fresh tool downloads, local plan, Go tests, simulator startup, read-only lock check, Resource Group lifecycle and five built-in labs passed | Interactive Codex discovery in a new learner account |
+| Windows x64 | Verified and extracted the official Terraform and Go archives. Cross-compiled the provider, simctl and Go tests. Exercised generated activation with PowerShell on macOS, including a path with spaces. | Run setup, locking and all labs on Windows itself |
+| macOS x64, Linux x64 and Linux ARM64 | Cross-compiled the provider and generated platform hashes with Terraform | Native runtime, including WSL2 |
+
+The macOS checks used disposable copies. The simulator validator passed 51 checks, including independent storage drift, tag reconciliation, replacement, corruption handling and cleanup. The built-in validator passed 71 commands including the version check. The Python suite passed 48 tests. The installer uses the macOS CA bundle when Python has no configured trust paths and retains TLS certificate verification.
+
+The updated [workflow](../.github/workflows/checks.yml) defines Ubuntu and Windows jobs. The optional simulator job needs the matching companion source tag. The new workflow has no hosted result recorded here. On a machine with both source folders, follow [setup](../START_HERE.md) and [contributor checks](../CONTRIBUTING.md) to reproduce locally.
+
+## Earlier release · 10 October 2026
+
+The remaining sections describe the earlier 0.1.1 edition and its original workflow.
 
 ## Simulator milestone and regressions: passed
 

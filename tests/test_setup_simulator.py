@@ -12,6 +12,26 @@ spec.loader.exec_module(setup)
 
 
 class InstallationTests(unittest.TestCase):
+    def test_windows_mirror_and_activation_in_directory_with_spaces(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "study folder"
+            tools, built = root / ".tools", root / "built"
+            built.mkdir(parents=True)
+            (built / "terraform-provider-azuresim.exe").write_bytes(b"provider")
+            (built / "simctl.exe").write_bytes(b"control")
+            with patch.object(setup, "ROOT", root):
+                setup.install_built_tools(built, root / "simulator", tools,
+                                          {"platform": "windows_amd64", "terraform_version": "1.12.2"})
+            record = json.loads((root / "private/SIMULATOR_SETUP.json").read_text())
+            provider = Path(record["provider_binary"])
+            self.assertEqual(provider.parent.name, "windows_amd64")
+            self.assertEqual(provider.name, f"terraform-provider-azuresim_v{setup.VERSION}.exe")
+            self.assertEqual(provider.read_bytes(), b"provider")
+            self.assertEqual(Path(record["terraform_binary"]), tools / "terraform/terraform.exe")
+            self.assertEqual(Path(record["simctl_binary"]).read_bytes(), b"control")
+            self.assertIn((tools / "provider-mirror").as_posix(), Path(record["cli_config"]).read_text())
+            self.assertIn("$env:TF_CLI_CONFIG_FILE", (root / "private/simulator-env.ps1").read_text())
+
     def test_changed_same_version_preserves_active_installation(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

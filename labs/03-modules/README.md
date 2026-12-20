@@ -3,6 +3,7 @@
 Supplemental language exercise; the tutor prepares a Resource Group module variant for required Azure lifecycle practice.
 
 Lesson 06.1. Execute in this root directory, not its child folder.
+During tutoring, the agent runs each plan after your prediction and clears prior terminal output when it is no longer useful; you interpret the result and run the other commands. See the [lesson workflow](../../.agents/skills/terraform-certification-tutor/references/LESSON_PROTOCOL.md#automatic-plans-and-terminal-output).
 
 ```bash
 terraform init

@@ -1,6 +1,8 @@
 # Required simulator integration
 
 The default environment for Azure lifecycle practice is the independent sibling `../terraform-azure-simulator`. The actual HashiCorp Terraform CLI owns evaluation, dependencies, plans, state, refresh, and lifecycle processing. The custom provider owns locally simulated resource operations. Go/provider development belongs to the development agent, never as a learner prerequisite.
+Choose the lesson environment using [PRACTICE_ENVIRONMENTS.md](PRACTICE_ENVIRONMENTS.md). This document governs custom simulator labs; the optional official-provider comparison uses a separate Floci lab under [FLOCI_INTEGRATION.md](FLOCI_INTEGRATION.md). Keep these configurations, guards and state independent.
+Always accompany each simulator teaching example with the matching AzureRM example and concrete comparison from the [lesson protocol](../.agents/skills/terraform-certification-tutor/references/LESSON_PROTOCOL.md#paired-azuresim-and-azurerm-examples). These explanatory examples apply independently of optional Floci execution; AzureRM snippets belong in chat/Markdown rather than executable simulator files.
 
 ## Setup
 
@@ -8,7 +10,7 @@ The sibling must contain actual implementation files (`go.mod`, `internal/provid
 
 Obtain the compatible source as described in [COMPANION_SIMULATOR.md](COMPANION_SIMULATOR.md). A mentor clone alone does not supply the simulator.
 
-From the mentor root, run these separately:
+On Windows x64, follow [the PowerShell instructions](WINDOWS.md), including the private Python environment. On macOS, Linux and WSL2, run these separately from the mentor root.
 
 ```bash
 python3 scripts/bootstrap_progress.py
@@ -20,14 +22,14 @@ python3 scripts/check_simulator.py labs/05-simulator-resource-group
 
 The development agent prepares these tools. The learner then studies Terraform, not Go.
 The installer downloads isolated Terraform 1.12.2 and Go 1.27.2 from official release sites, verifies SHA256 manifests, and installs under ignored `.tools/`. Global Terraform is unchanged. Initial builds need network access for dependencies; cached local lab operations need no cloud access.
-Supported hosts are macOS and Linux/WSL2, amd64/arm64. Only macOS arm64 runtime execution is verified here.
+Build targets include Windows x64 and macOS and Linux/WSL2 on amd64 and arm64. See [verified platforms](VALIDATION.md) for the distinction between compiling and running the labs.
 
-Setup creates `private/SIMULATOR_SETUP.json` with paths/version/hash/platform, `private/simulator-env.sh` with terminal-local PATH/configuration, and `.tools/simulator.tfrc` with an unpacked filesystem mirror allowing only the simulator. There is no direct registry fallback.
+Setup creates `private/SIMULATOR_SETUP.json` with paths/version/hash/platform, `private/simulator-env.sh` (Windows uses `private/simulator-env.ps1`) with terminal-local PATH/configuration, and `.tools/simulator.tfrc` with an unpacked filesystem mirror allowing only the simulator. There is no direct registry fallback.
 No Azure credentials, subscription, portal, server, or background process is needed.
 
 ## Startup checks
 
-Source the environment in each new terminal. Run the checker from the mentor root before entering the lab.
+Activate the environment in each new terminal. Run the checker from the mentor root before entering the lab.
 It verifies the active 1.12.x CLI, exact mirror configuration, provider and control-tool hashes, exact starter provider pin, configuration/state provider identities, default workspace, and simulator storage access/schema.
 The simulator control tool parses actual HCL blocks and evaluates the storage attribute in a restricted context; comments cannot satisfy or invalidate these checks. Terraform itself inspects the provider requirements.
 It rejects AzureRM/AzAPI, unexpected or aliased providers, override/JSON files, modules/backends/cloud blocks, named workspaces, storage symlinks, and conflicting Terraform environment variables in this starter lab.
@@ -38,12 +40,13 @@ Preserve existing files. Rebuild only when needed. Setup builds and tests in sta
 Preserve the old lock/state, verify the new source/binary, generate a lock in a disposable copy, then intentionally reconcile the learner lock. Never delete state or stores to make a command pass. Existing toolchains with a different version/platform are preserved with a diagnostic; the installer never silently replaces them.
 
 From the lab directory use actual `terraform init`, `terraform validate`, `terraform plan`, `terraform apply`, and `terraform destroy`, one explained command at a time.
+The agent runs each lesson plan automatically in the active learner lab, using the configured simulator environment. Follow the [terminal workflow](../.agents/skills/terraform-certification-tutor/references/LESSON_PROTOCOL.md#automatic-plans-and-terminal-output): clear unrelated prior output, preserve useful context, and have the learner interpret the result. Other exercise commands retain their learner execution requirements unless separately authorized.
 See [the learner lab](../labs/05-simulator-resource-group/README.md).
 
 ## Supported contract
 
-Source: `terraform.local/learning/azuresim`; pinned version: `0.1.1`. This is a locally distributed identity, not a published registry service.
-Use `provider "azuresim"` and `azuresim_resource_group`. Never substitute `hashicorp/azurerm`, AzAPI, authentication, or real Azure resources.
+Source: `terraform.local/learning/azuresim`; pinned version: `0.1.2`. This is a locally distributed identity, not a published registry service.
+Use `provider "azuresim"` and `azuresim_resource_group`. Inside custom simulator labs, never substitute `hashicorp/azurerm`, AzAPI, authentication, or real Azure resources. The separate Floci route is not an exception to this starter guard.
 
 Only Resource Groups are implemented. Familiar AzureRM-style body arguments are `name`, `location`, and string-map `tags`; `id` is computed.
 Tags update in place; name/location changes require replacement. Names are case-insensitively unique per store.
@@ -97,6 +100,6 @@ python3 scripts/validate_simulator.py
 This copies the fixed tests/fixtures/simulator-resource-group configuration into a new private disposable lab, retains actual logs/JSON plans, and destroys its simulated group. Learner edits cannot change the validation fixture. It never runs or modifies learner configuration, state, storage, progress, or lock files.
 Generate/reconcile a learner lock separately when installing a new provider version or verifying a new native platform; use the explicit [lock workflow](COMPANION_SIMULATOR.md#provider-locks-on-another-machine). The startup checker covers the actual learner configuration; later alias/module lessons need their own explicit safe startup contracts instead of weakening this starter guard.
 See [VALIDATION.md](VALIDATION.md) for the executed milestone, regression checks, and supplemental lab results.
-The first sandbox run failed during plugin startup; the approved unsandboxed run passed. Evidence is private; see [VALIDATION.md](VALIDATION.md).
+Provider startup needs local interprocess communication. If your environment blocks it, record the failed check and preserve the original diagnostics.
 
 Technical contracts follow [HashiCorp Framework resources](https://developer.hashicorp.com/terraform/plugin/framework/resources) and [Terraform 1.12 filesystem mirrors](https://developer.hashicorp.com/terraform/cli/v1.12.x/config/config-file).

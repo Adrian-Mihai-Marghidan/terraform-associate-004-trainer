@@ -1,56 +1,40 @@
 # Obtain the required simulator
 
-The mentor connects to a separate implementation, not a simulator specification or scripted command imitation. Keep both source projects independently maintained.
+The [mentor](https://github.com/Adrian-Mihai-Marghidan/terraform-associate-004-trainer) teaches the course. The separate [simulator](https://github.com/Adrian-Mihai-Marghidan/terraform-azure-simulator) supplies a provider that manages Resource Groups locally. Each project includes its own MIT license. Both are distributed as source.
 
-## Repository locations
+For the first lesson and the five built-in labs, the mentor alone is enough. For Azure-style labs, use the matching pair of source folders. **The starter bundle includes both.**
 
-Account supplied by the maintainer: [Adrian-Mihai-Marghidan](https://github.com/Adrian-Mihai-Marghidan).
-
-| Project | Repository location |
-| --- | --- |
-| Mentor | https://github.com/Adrian-Mihai-Marghidan/terraform-associate-004-trainer |
-| Required simulator | https://github.com/Adrian-Mihai-Marghidan/terraform-azure-simulator |
-
-Both source projects are public. The simulator's compatible [v0.1.1 tag](https://github.com/Adrian-Mihai-Marghidan/terraform-azure-simulator/tree/v0.1.1) was published and verified from a fresh clone on 2026-10-10. Its source is built locally; no provider registry entry or downloadable binary release is provided. Do not run an unrelated provider or silently omit simulator practice.
-
-Clone both projects under a directory you choose:
-
-```bash
-git clone https://github.com/Adrian-Mihai-Marghidan/terraform-associate-004-trainer.git terraform-certification-mentor
-git clone --branch v0.1.1 https://github.com/Adrian-Mihai-Marghidan/terraform-azure-simulator.git
-cd terraform-certification-mentor
+```text
+study/
+  terraform-certification-mentor/
+    AGENTS.md
+    scripts/
+  terraform-azure-simulator/
+    go.mod
+    internal/
+    scripts/build.py
 ```
 
-Use the v0.1.1 source tag identified as compatible below. The clone command checks out that tag in detached HEAD mode, which is appropriate for reproducible setup. Avoid assuming the latest development branch remains compatible with a pinned mentor version.
+The [complete starter ZIP](https://github.com/Adrian-Mihai-Marghidan/terraform-associate-004-trainer/releases/latest/download/Terraform-Mentor-Starter.zip) pairs the mentor with [simulator 0.1.2](https://github.com/Adrian-Mihai-Marghidan/terraform-azure-simulator/tree/v0.1.2). If you already have the mentor, [download simulator 0.1.2](https://github.com/Adrian-Mihai-Marghidan/terraform-azure-simulator/archive/refs/tags/v0.1.2.zip) or use the [Git commands](../START_HERE.md#open-the-project).
 
-## Compatibility
+If downloading separate ZIPs, extract them side by side and rename the simulator folder to `terraform-azure-simulator`. If your companion is elsewhere, pass its path to `scripts/setup_simulator.py --simulator-root "path/to/terraform-azure-simulator"` using the Python command for your platform.
 
-| Component | Current contract |
-| --- | --- |
-| Terraform CLI | 1.12.2 isolated by mentor setup |
-| Provider source | terraform.local/learning/azuresim |
-| Provider version | 0.1.1 |
-| Compatible source tag | v0.1.1 (commit 829bba6) |
-| Supported resource | azuresim_resource_group only |
-| Source implementation | go.mod/go.sum, internal/provider/provider.go, internal/store, internal/preflight, cmd/simctl, scripts/build.py |
-| Distribution | Locally built filesystem mirror; no public provider registry or binary release is claimed |
-| Source license | MIT in each independent source project; upstream dependency terms remain separate |
-| Runtime evidence | macOS arm64 passed; Linux/WSL2 and other platforms remain unverified |
-
-Run [the setup commands](../START_HERE.md) from the mentor root. A moved simulator can be supplied with `python3 scripts/setup_simulator.py --simulator-root /absolute/path/to/terraform-azure-simulator`.
-The development agent handles Go builds and compatibility; learners study Terraform. No Azure subscription, authentication, portal, or daemon is required.
+Follow the [Windows guide](WINDOWS.md) or [macOS, Linux and WSL2 setup](../START_HERE.md#macos-linux-and-wsl2). The build uses Terraform 1.12.2, Go 1.27.2 and a project-local mirror of `terraform.local/learning/azuresim`. Setup does not install a provider globally. See [validation](VALIDATION.md) for what has run.
 
 ## Provider locks on another machine
 
-The committed starter lock records the verified macOS arm64 package. A local provider build for another platform can require an additional checksum, and toolchain changes can change package bytes. The lock is part of the trust decision; do not delete it or ignore a mismatch to make init pass.
+The starter lock includes hashes of local builds for Windows x64, macOS x64 and ARM64, and Linux x64 and ARM64. A checksum records a particular build. It does not establish that the provider has run successfully on that platform.
 
-Have the development agent inspect the source/version and setup hashes, then generate/verify a native-platform lock in a disposable configuration using the local mirror. The maintainer helper performs this check without applying resources:
+After activating the simulator in your terminal, run the following from the mentor folder. On Windows, use `python` from the project environment instead of `python3`.
 
 ```bash
-source private/simulator-env.sh
-python3 scripts/reconcile_simulator_lock.py labs/05-simulator-resource-group
+python3 scripts/reconcile_simulator_lock.py
 ```
 
-The default only reports the result. After reviewing it, use `--write` to retain a private backup and deliberately reconcile the learner lock. Configuration, state, and infrastructure remain untouched. A changed same-version installed provider is still rejected by setup; lock reconciliation does not authorize overwriting an immutable package.
+The default checks a temporary copy using the [local mirror](https://developer.hashicorp.com/terraform/cli/v1.12.x/commands/providers/lock) and `init -lockfile=readonly`. It leaves the lab lock alone.
 
-This follows HashiCorp's [Terraform 1.12 mirror-based provider locking](https://developer.hashicorp.com/terraform/cli/v1.12.x/commands/providers/lock). The verified native check does not establish Linux or other-platform runtime success.
+If the candidate differs, first verify the source version, toolchain, platform, setup hashes and private candidate. Do not delete state, the lock, or the provider to bypass an error. Only after verifying an intentional new build, rerun with `--write` to back up the old lock and retain the new one. Setup rejects changed bytes for an installed version.
+
+## Existing installations
+
+A fresh folder is the simplest way to try a new edition. Preserve previous records, state, stores and provider packages together. Never unpack the source ZIP over a working lab. If you move an existing installation, run setup with the correct companion path and reactivate the environment in a fresh terminal. Setup backs up changed path records. Use the matching version for each lab and retain earlier mirrors for labs pinned to older versions.

@@ -7,6 +7,7 @@
 
 Do not mark either from an assistant explanation, copied code, a CV, a repeated item, or an agent-executed example.
 Track practical execution separately as not-performed, guided, or independent.
+Lesson plans are run automatically by the agent. Assess the learner's own configuration changes, predictions, diagnosis, and interpretation on their evidence; record plan command execution as agent-performed. This does not establish independent CLI execution, and it does not require a duplicate learner plan. Apply/destroy and other assessed commands retain their existing execution requirements unless separately authorized.
 For service concepts such as HCP governance, conceptual understanding can support exam readiness while live exercise status remains not-performed.
 
 ## Assessment records

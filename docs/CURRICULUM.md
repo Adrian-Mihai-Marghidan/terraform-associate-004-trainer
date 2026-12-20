@@ -1,6 +1,7 @@
 # Curriculum
 
 Certification comes first. Complete the ordered foundations without assuming professional Terraform competence. Lessons are small units that may span several turns.
+Before practice, use [PRACTICE_ENVIRONMENTS.md](PRACTICE_ENVIRONMENTS.md) for the lesson-specific environment and explain the choice. The custom simulator remains the core lifecycle environment; Floci is a separate optional official-provider comparison.
 
 | Lesson | Topic | Objectives | Demonstration or assessment |
 | --- | --- | --- | --- |
@@ -9,8 +10,8 @@ Certification comes first. Complete the ordered foundations without assuming pro
 | 01.1 | Files, init, fmt, validate | 3a, 3b, 3c, 3g | Inspect the simulator Resource Group configuration in labs/05-simulator-resource-group. Check setup, then run each command separately and explain what changed on disk. |
 | 01.2 | Plan, apply, repeat | 3d, 3e | Predict Resource Group creation, apply to separate simulator storage, then show an unchanged plan. Explain a saved plan before using it. |
 | 01.3 | State and destroy | 2d, 3f | Inspect a resource address, identify state purpose, destroy the simulated Resource Group, and explain what remains on disk. |
-| 02.1 | Provider requirements and locks | 2a, 2b | Inspect actual simulator mirror installation and lock selection; compare Core constraints, provider constraints, and provider selections. Explain how registry distribution differs. |
-| 02.2 | Multiple providers and aliases | 2c | Prepare simulator aliases with separate stores and a built-in provider example. Explain multiple provider configurations and why configuration differs from installation; no real Azure provider. |
+| 02.1 | Provider requirements and locks | 2a, 2b | Inspect actual simulator mirror installation and lock selection; compare Core constraints, provider constraints, and provider selections. After learner completion of 01.3, recommend the optional Floci bridge: official AzureRM installation/lock, untagged Resource Group lifecycle and independent Azure CLI inspection. Follow FLOCI_INTEGRATION.md; deferral does not block advancement. |
+| 02.2 | Multiple providers and aliases | 2c | Prepare simulator aliases with separate stores and a built-in provider example. Explain multiple provider configurations and why configuration differs from installation. Keep AzureRM out of custom simulator roots; Floci alias exercises require separate validation. |
 | 03.1 | Variables, locals, outputs | 4c | Add a Resource Group tag input and local value in an isolated simulator exercise. Use the built-in variables lab as a supplement; explain scope, defaults, overrides, and outputs. |
 | 03.2 | Types and collections | 4d | Construct a list, set, map, and object. Explain when an object attribute and map key differ. |
 | 03.3 | Expressions and repetition | 4e | Use console, functions, conditionals, count and for_each with simulator Resource Groups; the bundled built-in for_each lab is supplemental. Predict address changes. |
@@ -36,6 +37,7 @@ Certification comes first. Complete the ordered foundations without assuming pro
 ## Advancement
 
 For a procedural topic, pair a learner-executed task with an explanation and an independently corrected harmless failure. Do not turn optional engineering depth into a mandatory gate.
+The agent runs lesson plans automatically under the [lesson protocol](../.agents/skills/terraform-certification-tutor/references/LESSON_PROTOCOL.md#automatic-plans-and-terminal-output); learner configuration work and interpretation remain distinct evidence, without a redundant manual plan.
 For a conceptual topic, require an accurate explanation and a fresh scenario.
 If the learner requests exam-focused advancement while hands-on work is deferred, preserve the pending practical status and schedule it for later.
 
@@ -48,5 +50,6 @@ Delayed review starts with small prompts; it does not force an arbitrary daily s
 Six starter configurations are present: the required simulator Resource Group lab and five supplemental built-in configurations. Their code is an example, not evidence that the learner wrote a solution.
 Ask for a small independent variation before recording procedural competence.
 Prepare later lab files only when their lesson is reached, following [LAB_COVERAGE.md](../labs/LAB_COVERAGE.md).
+The optional Floci lab is an independent sibling installation, not a seventh bundled lab. Its untagged workflow is the only locally validated Floci lifecycle route; see [FLOCI_INTEGRATION.md](FLOCI_INTEGRATION.md). Import/data-source and broader service ideas remain candidates until separately validated.
 
 Coverage follows the [official Associate 004 content map](https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004), including its state-refactoring and HCP topics. Use [Terraform 1.12 removed-block behavior](https://developer.hashicorp.com/terraform/language/v1.12.x/block/removed) for the distinction between leaving infrastructure in place and destroying it. These lesson descriptions identify planned study; they do not claim the exercises or learner assessments have been completed.

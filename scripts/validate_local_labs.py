@@ -95,9 +95,9 @@ def validate_lab(name, expectations, base, terraform, env):
     def run(label, *args, expected=0):
         command = [str(terraform), *args]
         print(f"{name}/{label}", flush=True)
-        result = subprocess.run(command, cwd=lab, env=env, text=True, capture_output=True,
+        result = subprocess.run(command, cwd=lab, env=env, encoding="utf-8", capture_output=True,
                                 timeout=120)
-        (logs / f"{label}.log").write_text(result.stdout + result.stderr)
+        (logs / f"{label}.log").write_text(result.stdout + result.stderr, encoding="utf-8")
         record["checks"].append({"check": label, "command": command, "cwd": str(lab),
                                  "exit_code": result.returncode, "expected_exit_code": expected})
         if result.returncode != expected:
@@ -165,7 +165,7 @@ def validate_lab(name, expectations, base, terraform, env):
                         "A valid variable change did not plan the expected input update")
                 run("invalid-variable", "plan", "-input=false", "-no-color",
                     "-var=environment=invalid", expected=1)
-                require("Choose dev, test, or prod." in (logs / "invalid-variable.log").read_text(),
+                require("Choose dev, test, or prod." in (logs / "invalid-variable.log").read_text(encoding="utf-8"),
                         "Missing expected invalid-variable diagnostic")
                 record["verified_behaviors"].extend(["variable-update-plan", "invalid-variable-diagnostic"])
             elif name == "02-for-each":
@@ -202,8 +202,9 @@ def validate_lab(name, expectations, base, terraform, env):
 
 
 def main():
-    setup = json.loads((ROOT / "private/SIMULATOR_SETUP.json").read_text())
-    terraform = Path(setup["terraform_binary"])
+    terraform = ROOT / ".tools/terraform" / ("terraform.exe" if os.name == "nt" else "terraform")
+    if not terraform.is_file():
+        sys.exit("Install the isolated CLI with scripts/install_local_tools.py --terraform-only first.")
     base_root = ROOT / "private/development/local-labs-validation"
     base_root.mkdir(parents=True, exist_ok=True)
     base = Path(tempfile.mkdtemp(prefix="run-", dir=base_root))
@@ -212,7 +213,7 @@ def main():
     cli_config = base / "simulator-only.tfrc"
     cli_config.write_text("disable_checkpoint = true\nprovider_installation {\n"
                           "  filesystem_mirror {\n"
-                          f"    path = {json.dumps(str(ROOT / '.tools/provider-mirror'))}\n"
+                          f"    path = {json.dumps((ROOT / '.tools/provider-mirror').as_posix())}\n"
                           f"    include = [{json.dumps(SIMULATOR)}]\n  }}\n}}\n")
     env.update(TF_CLI_CONFIG_FILE=str(cli_config), TF_IN_AUTOMATION="1", TF_INPUT="0", CHECKPOINT_DISABLE="1")
     record = {"kind": "agent-development-validation", "learner_evidence": False,
@@ -220,8 +221,8 @@ def main():
               "terraform_binary": str(terraform), "cli_config": str(cli_config), "labs": []}
     try:
         command = [str(terraform), "version", "-json"]
-        result = subprocess.run(command, cwd=base, env=env, text=True, capture_output=True, timeout=30)
-        (base / "version.log").write_text(result.stdout + result.stderr)
+        result = subprocess.run(command, cwd=base, env=env, encoding="utf-8", capture_output=True, timeout=30)
+        (base / "version.log").write_text(result.stdout + result.stderr, encoding="utf-8")
         record["version_check"] = {"command": command, "cwd": str(base), "exit_code": result.returncode}
         if result.returncode:
             raise RuntimeError(f"Terraform version check failed; see {base / 'version.log'}")

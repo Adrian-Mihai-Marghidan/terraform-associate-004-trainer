@@ -5,6 +5,7 @@
 The mentor has an ordered curriculum for all 37 objectives, tutor protocols, assessment rules, continuity records, required simulator setup/startup checks, and a Resource Group learner configuration.
 The independent sibling simulator's Resource Group milestone passed using Terraform 1.12.2 on macOS arm64. See [VALIDATION.md](VALIDATION.md).
 Five built-in configurations remain supplemental.
+Environment selection is documented in [PRACTICE_ENVIRONMENTS.md](PRACTICE_ENVIRONMENTS.md), with a separate optional [Floci Azure bridge](FLOCI_INTEGRATION.md) after the first learner lifecycle. Its dated local evidence covers only the untagged Resource Group workflow; this is guidance and external setup, not a bundled Floci lab or learner completion.
 The repository review added regression tests, independent agent validation fixtures, and safer installation/startup/storage handling; see [REPOSITORY_REVIEW.md](REPOSITORY_REVIEW.md).
 
 ## Learning acceptance
@@ -18,6 +19,7 @@ Prepare later simulator lesson variants only when needed.
 
 Additional Azure types, simulator data sources/import, Azure service fidelity, HCP, and remote backend behavior are unimplemented.
 Follow [unsupported-topic guidance](SIMULATOR_INTEGRATION.md).
+Floci data sources/import, additional resources, tag fixes and backend experiments require the routing guide's operation-specific validation before becoming recommended exercises. Keep these extensions separate from certification advancement.
 Simulator development is independently maintained.
 
 ## Public reuse

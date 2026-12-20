@@ -1,73 +1,88 @@
 # Start here
 
-## Open the projects
+[Read the first lesson](docs/FIRST_LESSON.md) immediately, or choose a route below. You can study and run every bundled lab without paying for an AI service or an Azure account.
 
-Keep `terraform-certification-mentor` and `terraform-azure-simulator` as independently maintained sibling folders.
-Obtain the actual compatible simulator implementation using [COMPANION_SIMULATOR.md](docs/COMPANION_SIMULATOR.md). The mentor repository alone does not contain its provider source or binaries. Do not skip this dependency or substitute built-in resources for required Azure lifecycle practice.
-Retain the mentor's hidden `.agents` directory.
-Setup targets macOS and Linux, including Linux inside WSL2, on amd64 or arm64. Native Windows setup is not supported.
-Runtime execution is verified on macOS arm64; Linux/WSL2 and other platforms remain unverified.
+## Open the project
 
-## Prepare local practice
+[Download the complete starter ZIP](https://github.com/Adrian-Mihai-Marghidan/terraform-associate-004-trainer/releases/latest/download/Terraform-Mentor-Starter.zip) and extract it to a writable folder. Open `terraform-certification-mentor` and leave `terraform-azure-simulator` beside it. The release asset named **Terraform-Mentor-Starter.zip** contains both projects. GitHub’s **Code → Download ZIP** contains the mentor alone.
 
-Prerequisites: Codex with access to the local workspace, Python 3.9 or newer, a shell such as Bash or Zsh, and network access for the initial toolchain downloads and provider dependency build. Go and Terraform are installed locally by setup; existing global installations need no changes.
+For guided sessions, [start the tutor in Codex](#learn-with-codex). On Windows, [prepare Python for checkpoints](docs/WINDOWS.md#prepare-for-guided-lessons) before your first session.
 
-For a fresh setup, have the development agent execute these commands separately from the mentor root, the directory containing `AGENTS.md`:
+<details>
+<summary>Prefer Git or already downloaded the mentor alone?</summary>
+
+Run these commands from the same parent folder. Skip the first command if you already have the mentor.
+
+```bash
+git clone https://github.com/Adrian-Mihai-Marghidan/terraform-associate-004-trainer.git terraform-certification-mentor
+git clone --branch v0.1.2 --depth 1 https://github.com/Adrian-Mihai-Marghidan/terraform-azure-simulator.git terraform-azure-simulator
+```
+
+You can also [download just the simulator](https://github.com/Adrian-Mihai-Marghidan/terraform-azure-simulator/archive/refs/tags/v0.1.2.zip). Rename the extracted folder to `terraform-azure-simulator`.
+
+</details>
+
+Open a terminal in the folder containing `README.md`, `AGENTS.md`, `labs/`, and `scripts/`. Keep the hidden `.agents/` directory. Run each command separately and stop if it fails.
+
+**Windows users** can follow the [native PowerShell guide](docs/WINDOWS.md). For WSL2, extract a separate copy inside your Linux home directory and use the Linux instructions throughout.
+
+## macOS, Linux and WSL2
+
+Use Bash or Zsh, Python 3.9 or newer, and internet access for initial downloads. The installer targets Intel/AMD x64 and ARM64. It checks downloaded archives and keeps tools in `.tools/` inside the project.
+
+### Try a local plan on your own
+
+This optional preview uses only Terraform 1.12.2 and a built-in resource. Skip to the tutor section if you prefer guided lessons.
+
+```bash
+python3 scripts/install_local_tools.py --terraform-only
+export PATH="$PWD/.tools/terraform:$PATH"
+terraform -chdir=labs/00-first-run init
+terraform -chdir=labs/00-first-run plan
+```
+
+Look for **1 to add, 0 to change, 0 to destroy** in a fresh copy. The plan previews one local object. Nothing needs to be cleaned up after a plan alone. The `-chdir` option directs Terraform to the folder containing the exercise.
+
+Continue with the [local walkthrough](labs/00-first-run/README.md), [variables](labs/01-variables/README.md), [collections](labs/02-for-each/README.md), [modules](labs/03-modules/README.md), or [optional tests](labs/04-terraform-test/README.md). Each lab has its own instructions. In a new terminal, repeat the PATH command from the mentor folder.
+
+### Prepare the Resource Group lab
+
+You need the [matching simulator source](docs/COMPANION_SIMULATOR.md) for Azure-style practice, starting at lesson 01.1. You can run this lab yourself or with the tutor. Go builds the provider locally. No Azure credentials, Docker, or background service are needed.
 
 ```bash
 python3 scripts/check_package.py
-python3 scripts/bootstrap_progress.py
 python3 scripts/install_local_tools.py
 python3 scripts/setup_simulator.py
-```
-
-Setup installs isolated Terraform 1.12.2/Go under ignored `.tools/`, builds the sibling provider, and configures a simulator-only mirror.
-Global Terraform is unchanged. The learner does not study Go or provider engineering before Terraform.
-No Azure credentials/subscription, portal, or server is needed.
-For a fresh personal record, add `--timezone` with your IANA timezone to bootstrap, for example `python3 scripts/bootstrap_progress.py --timezone America/New_York`. Without it, the default is Europe/Bucharest. Existing records are preserved; changing an established preference is a separate explicit learning checkpoint.
-Before the first learner init, have the development agent verify the [provider lock for your platform](docs/COMPANION_SIMULATOR.md#provider-locks-on-another-machine). Do not delete a lock or state to bypass a checksum failure.
-
-For an existing setup, preserve its tools, private records, state, and simulator storage. Reinstall or rebuild only when a startup check identifies a problem.
-In every new terminal, start from the mentor root and run these commands separately:
-
-```bash
 source private/simulator-env.sh
-terraform version
 python3 scripts/check_simulator.py labs/05-simulator-resource-group
+python3 scripts/reconcile_simulator_lock.py
 ```
 
-See [SIMULATOR_INTEGRATION.md](docs/SIMULATOR_INTEGRATION.md) for startup, storage, unsupported behavior, and resumption.
-Keep your records and associated simulator storage/state in a separate private backup; Git deliberately ignores them. Each learner uses their own local private records and lab state.
-Provider lock files remain eligible for commits. A new clone needs local simulator setup and its own private continuity backup; current maintainer Git status is not part of the course.
+Expect `Startup checks passed` and `changed=False, written=False`. If the lock differs, follow the [lock review](docs/COMPANION_SIMULATOR.md#provider-locks-on-another-machine). Preserve the lock, state, and simulator files.
 
-## Start tutoring
+For each new terminal, repeat the `source` and `check_simulator.py` steps from the mentor folder. Then open the [Resource Group walkthrough](labs/05-simulator-resource-group/README.md). Close this terminal before working on unrelated Terraform projects because the active mirror allows only the course provider.
 
-Open Codex in the mentor root and invoke `$terraform-certification-tutor`.
+## Learn with Codex
+
+Codex supplies the interactive tutor. Its access and any usage charges are separate from this project. For a first session, open the mentor folder in Codex and paste this message.
 
 ```text
-Read AGENTS.md and use the repo-local terraform-certification-tutor skill.
-Recover private progress, handoff, gaps, and reviews without resetting records.
-Treat my Terraform knowledge as zero unless learner evidence proves otherwise.
-Prepare for Associate 004 using Terraform 1.12 behavior and official references.
-Use real Terraform CLI with the required sibling Azure simulator for Azure lifecycle practice.
-Built-in resources supplement concepts; never silently replace the simulator.
-Summarize verified results and deferred work, then begin lesson 00.1.
-Explain desired state/IaC, ask one prediction question, and wait.
-When CLI practice begins, check provider/store/lab and teach one command at a time.
-Do not run assessed exercises for me or count agent checks as my competence.
-Checkpoint actual evidence and the next action after meaningful learning.
+Read AGENTS.md and use $terraform-certification-tutor.
+Start at lesson 00.1 if I am new. Ask one prediction question and wait.
+Guide me through the matching setup before my first CLI lab.
 ```
 
-The first CLI lab is [05-simulator-resource-group](labs/05-simulator-resource-group/README.md), reached in lessons 01.1–01.3 after foundations.
-You execute and explain your own exercise; the agent used a separate disposable copy.
+If Codex cannot find the skill, ask it to read [the tutor instructions](.agents/skills/terraform-certification-tutor/SKILL.md) directly. The tutor initializes missing progress files. On macOS, Linux or WSL2, to choose a time zone before the first session, run `python3 scripts/bootstrap_progress.py --timezone America/New_York` with your own IANA time zone. The default is Europe/Bucharest. Existing records are preserved.
 
-## Resume
+During practice you edit the configuration and predict what will happen. The tutor clears unrelated terminal output and runs `terraform plan` for you. You interpret the result, review any changes, and decide when to apply or destroy. The tutor compares simulator examples with AzureRM. [Floci](docs/FLOCI_INTEGRATION.md) is optional.
+
+Ask for a **checkpoint** when you stop. Next time, open the same folder and send this message.
 
 ```text
-Use $terraform-certification-tutor.
-Recover private handoff/progress/reviews, simulator setup, learner state, and infrastructure storage.
-Summarize the last verified learner result and continue the next unfinished lesson.
-Preserve pending steps and repeat simulator startup checks before commands.
+Use $terraform-certification-tutor. Read my private handoff, progress and reviews.
+Check my lab setup and continue the next unfinished step.
 ```
 
-Ask for a checkpoint before stopping. Pending work remains pending.
+Back up `private/`, lab state, and simulator storage together in a secure place. Git ignores them. To share the project, send a clean source download. Zipping your working folder can expose private records.
+
+[Practice environments](docs/PRACTICE_ENVIRONMENTS.md) · [Platform checks](docs/VALIDATION.md) · [Help and contributions](CONTRIBUTING.md)

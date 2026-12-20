@@ -15,6 +15,8 @@ override.tf.json
 *_override.tf.json
 .terraformrc
 terraform.rc
+credentials.tfrc.json
+.aws/
 *.tfvars
 *.tfvars.json
 !*.example.tfvars
@@ -27,6 +29,9 @@ terraform.rc
 **/.simulator/
 *.simulator.json
 *.simulator.json.lock
+*.db
+*.sqlite
+*.sqlite3
 # Python caches
 __pycache__/
 *.py[cod]
@@ -37,3 +42,5 @@ __pycache__/
 !.env.example
 *.pem
 *.key
+# Local starter archive
+/Terraform-Mentor-Starter.zip
