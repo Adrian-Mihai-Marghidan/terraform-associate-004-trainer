@@ -4,7 +4,7 @@ Use PowerShell in a short, writable folder such as `C:\tf`. Extract the ZIP befo
 
 You need Python 3.9 or later and internet access for initial downloads. The examples use the Windows Python launcher `py -3`. If you installed Python as `python`, use that command instead. Run one command at a time and stop if a step fails.
 
-The native Windows provider and tools have been cross-compiled. Full runtime verification on a Windows machine is pending. See [test details](VALIDATION.md). To use WSL2 instead, follow the [Linux setup](../START_HERE.md#macos-linux-and-wsl2) in a separate Linux checkout.
+The [native Windows x64 run](https://github.com/Adrian-Mihai-Marghidan/terraform-associate-004-trainer/actions/runs/50671520991/job/156356442480) passed setup, the built-in labs and the full Resource Group lifecycle. To use WSL2 instead, follow the [Linux setup](../START_HERE.md#macos-linux-and-wsl2) in a separate Linux checkout.
 
 ## Try a plan without Codex
 

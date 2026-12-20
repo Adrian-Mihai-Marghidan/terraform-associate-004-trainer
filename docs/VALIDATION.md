@@ -1,18 +1,19 @@
 # Validation record
 
-## Starter bundle · 17 December 2026
+## Starter bundle · 20 December 2026
 
-The paired sources target Terraform 1.12.2, Go 1.27.2 and azuresim 0.1.2. The mentor and simulator remain separate projects.
+The [full GitHub Actions run](https://github.com/Adrian-Mihai-Marghidan/terraform-associate-004-trainer/actions/runs/50671520991) tested trainer commit `829a2fd` and simulator [v0.1.2](https://github.com/Adrian-Mihai-Marghidan/terraform-azure-simulator/tree/v0.1.2) with Terraform 1.12.2, Go 1.27.2 and Python 3.12. The release includes the results below.
 
-| Platform | Checks performed | Still to verify |
-| --- | --- | --- |
-| macOS ARM64 | Fresh tool downloads, local plan, Go tests, simulator startup, read-only lock check, Resource Group lifecycle and five built-in labs passed | Interactive Codex discovery in a new learner account |
-| Windows x64 | Verified and extracted the official Terraform and Go archives. Cross-compiled the provider, simctl and Go tests. Exercised generated activation with PowerShell on macOS, including a path with spaces. | Run setup, locking and all labs on Windows itself |
-| macOS x64, Linux x64 and Linux ARM64 | Cross-compiled the provider and generated platform hashes with Terraform | Native runtime, including WSL2 |
+| Platform | Verified |
+| --- | --- |
+| [Windows x64](https://github.com/Adrian-Mihai-Marghidan/terraform-associate-004-trainer/actions/runs/50671520991/job/156356442480) | Native tool downloads, PowerShell activation, Go and Python tests, startup, read-only initialization, the five built-in labs and the simulator lifecycle passed. |
+| [Ubuntu x64](https://github.com/Adrian-Mihai-Marghidan/terraform-associate-004-trainer/actions/runs/50671520991/job/156356442297) | Native tool downloads, shell activation, Go and Python tests, startup, read-only initialization, the five built-in labs and the simulator lifecycle passed. |
+| macOS ARM64 | Fresh tool downloads, local plan, Go and Python tests, startup, provider lock, all five built-in labs and the simulator lifecycle passed locally. |
+| macOS x64 and Linux ARM64 | Provider cross-compilation and generation of platform hashes passed. Native execution is pending. |
 
-The macOS checks used disposable copies. The simulator validator passed 51 checks, including independent storage drift, tag reconciliation, replacement, corruption handling and cleanup. The built-in validator passed 71 commands including the version check. The Python suite passed 48 tests. The installer uses the macOS CA bundle when Python has no configured trust paths and retains TLS certificate verification.
+The tests use disposable copies. The simulator validator runs 51 checks covering creation, tag changes, external drift, refresh-only plans, reconciliation, replacement, corruption handling and cleanup. The built-in validator runs 71 commands including the version check. The Python suite has 48 tests. WSL2 and interactive Codex onboarding on a fresh account still need separate verification.
 
-The updated [workflow](../.github/workflows/checks.yml) defines Ubuntu and Windows jobs. The optional simulator job needs the matching companion source tag. The new workflow has no hosted result recorded here. On a machine with both source folders, follow [setup](../START_HERE.md) and [contributor checks](../CONTRIBUTING.md) to reproduce locally.
+To reproduce the checks, follow [setup](../START_HERE.md) and [contributor instructions](../CONTRIBUTING.md). The [workflow](../.github/workflows/checks.yml) runs the built-in labs on pushes. Selecting **simulator** in a manual run adds the companion build and full Resource Group checks.
 
 ## Earlier release · 10 October 2026
 

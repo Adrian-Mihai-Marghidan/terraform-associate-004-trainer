@@ -38,7 +38,7 @@ The sibling simulator remains independently maintained outside this repository. 
 ## Further improvements
 
 Prepare guarded simulator aliases/modules and later language exercises when their lessons are reached. Import, data sources, remote backend locking, HCP functionality, and other Azure resource types remain explicit separate work.
-Verify Linux/WSL2 and other platforms before claiming runtime support there. Observe a real learner checkpoint/resume cycle before declaring that acceptance criterion complete.
+The [December validation](VALIDATION.md) covers Windows x64 and Ubuntu x64. WSL2 still needs separate verification. Observe a real learner checkpoint/resume cycle before declaring that acceptance criterion complete.
 
 ## Public portfolio adaptation
 

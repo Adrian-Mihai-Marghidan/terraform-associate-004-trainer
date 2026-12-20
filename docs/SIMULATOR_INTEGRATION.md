@@ -22,7 +22,7 @@ python3 scripts/check_simulator.py labs/05-simulator-resource-group
 
 The development agent prepares these tools. The learner then studies Terraform, not Go.
 The installer downloads isolated Terraform 1.12.2 and Go 1.27.2 from official release sites, verifies SHA256 manifests, and installs under ignored `.tools/`. Global Terraform is unchanged. Initial builds need network access for dependencies; cached local lab operations need no cloud access.
-Build targets include Windows x64 and macOS and Linux/WSL2 on amd64 and arm64. See [verified platforms](VALIDATION.md) for the distinction between compiling and running the labs.
+The full lifecycle passed on Windows x64, Ubuntu x64 and macOS ARM64. See [verified platforms](VALIDATION.md) for coverage of other systems.
 
 Setup creates `private/SIMULATOR_SETUP.json` with paths/version/hash/platform, `private/simulator-env.sh` (Windows uses `private/simulator-env.ps1`) with terminal-local PATH/configuration, and `.tools/simulator.tfrc` with an unpacked filesystem mirror allowing only the simulator. There is no direct registry fallback.
 No Azure credentials, subscription, portal, server, or background process is needed.
